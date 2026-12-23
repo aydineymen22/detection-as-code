@@ -1,0 +1,21 @@
+[
+  {
+    "Event": {
+      "System": {
+        "Provider": "Microsoft-Windows-Sysmon",
+        "EventID": 3,
+        "TimeCreated": "2026-12-23T10:15:20.000Z",
+        "Computer": "WIN-LAB-01",
+        "Channel": "Microsoft-Windows-Sysmon/Operational"
+      },
+      "EventData": {
+        "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "Initiated": "true",
+        "SourceIp": "192.0.2.50",
+        "DestinationIp": "198.51.100.42",
+        "DestinationPort": "8080",
+        "User": "LAB\\analyst"
+      }
+    }
+  }
+]

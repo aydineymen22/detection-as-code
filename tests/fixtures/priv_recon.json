@@ -1,0 +1,19 @@
+[
+  {
+    "Event": {
+      "System": {
+        "Provider": "Microsoft-Windows-Sysmon",
+        "EventID": 1,
+        "TimeCreated": "2026-12-23T10:05:12.000Z",
+        "Computer": "WIN-LAB-01",
+        "Channel": "Microsoft-Windows-Sysmon/Operational"
+      },
+      "EventData": {
+        "Image": "C:\\Windows\\System32\\whoami.exe",
+        "CommandLine": "whoami.exe /all",
+        "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+        "User": "LAB\\analyst"
+      }
+    }
+  }
+]

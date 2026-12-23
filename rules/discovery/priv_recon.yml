@@ -1,0 +1,37 @@
+title: Suspicious Privilege and Account Discovery Commands
+id: 3a9c5e14-8b2d-4f61-a740-6d2f8a1c9e22
+status: experimental
+description: Detects local privilege and domain group enumeration commands such as whoami /all, whoami /priv, or net group queries for privileged groups.
+references:
+    - https://attack.mitre.org/techniques/T1033/
+    - https://attack.mitre.org/techniques/T1087/001/
+    - https://attack.mitre.org/techniques/T1069/002/
+date: 2026-12-23
+tags:
+    - attack.discovery
+    - attack.t1033
+    - attack.t1087.001
+    - attack.t1069.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_whoami:
+        Image|endswith: '\whoami.exe'
+        CommandLine|contains:
+            - '/all'
+            - '/priv'
+            - '/groups'
+    selection_net:
+        Image|endswith:
+            - '\net.exe'
+            - '\net1.exe'
+        CommandLine|contains:
+            - 'Domain Admins'
+            - 'Enterprise Admins'
+            - 'localgroup administrators'
+    condition: selection_whoami or selection_net
+falsepositives:
+    - System administrators or helpdesk troubleshooting permissions manually
+    - Endpoint inventory or compliance audit scripts
+level: medium

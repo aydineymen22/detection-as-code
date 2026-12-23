@@ -1,0 +1,65 @@
+name: Detections CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-and-convert:
+    name: Validate Sigma & Multi-SIEM Convert
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install sigma-cli and backends
+        run: |
+          pip install -r requirements.txt
+          sigma plugin install elasticsearch splunk
+
+      - name: Validate Sigma rules
+        run: sigma check rules/
+
+      - name: Smoke-convert to Elastic Lucene (ECS Windows)
+        run: sigma convert -t lucene -p ecs_windows rules/ >/dev/null
+
+      - name: Smoke-convert to Elastic EQL (ECS Windows)
+        run: sigma convert -t eql -p ecs_windows rules/ >/dev/null
+
+      - name: Smoke-convert to Splunk SPL (Windows)
+        run: sigma convert -t splunk -p splunk_windows rules/ >/dev/null
+
+      - name: Generate ATT&CK Navigator coverage layer
+        run: python tools/gen_coverage_layer.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attack-coverage-layer
+          path: coverage.layer.json
+
+  unit-tests:
+    name: Chainsaw Rule Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Download Chainsaw
+        run: |
+          mkdir -p tools/chainsaw
+          curl -sSL "https://github.com/WithSecureOpenSource/chainsaw/releases/download/v2.18.1/chainsaw_x86_64-unknown-linux-gnu.tar.gz" -o /tmp/chainsaw.tar.gz
+          tar -xzf /tmp/chainsaw.tar.gz -C tools/chainsaw
+          chmod +x tools/chainsaw/chainsaw/chainsaw
+
+      - name: Run rule unit tests (true positives + benign silence)
+        run: pytest -v

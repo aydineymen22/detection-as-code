@@ -1,0 +1,28 @@
+title: Encoded PowerShell Command Execution
+id: 7d4e9b21-4f83-4c1a-9a62-1e8b3c5d7f10
+status: experimental
+description: Detects PowerShell or PowerShell Core execution with encoded or Base64-obfuscated command-line arguments, commonly used by attackers to evade basic logging and command-line inspection.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+date: 2026-12-23
+tags:
+    - attack.execution
+    - attack.t1059.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_enc:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -e '
+            - ' -EncodedCommand '
+            - 'FromBase64String'
+    condition: selection_img and selection_enc
+falsepositives:
+    - Legitimate administrative scripts or configuration management tools passing Base64-encoded commands
+level: high

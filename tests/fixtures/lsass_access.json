@@ -1,0 +1,19 @@
+[
+  {
+    "Event": {
+      "System": {
+        "Provider": "Microsoft-Windows-Sysmon",
+        "EventID": 10,
+        "TimeCreated": "2026-12-23T10:10:44.000Z",
+        "Computer": "WIN-LAB-01",
+        "Channel": "Microsoft-Windows-Sysmon/Operational"
+      },
+      "EventData": {
+        "SourceImage": "C:\\Users\\Public\\Downloads\\procdump64.exe",
+        "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+        "GrantedAccess": "0x1FFFFF",
+        "User": "LAB\\analyst"
+      }
+    }
+  }
+]

@@ -1,0 +1,30 @@
+title: PowerShell Initiated External Network Connection
+id: 5e6a1c49-2d7f-4a8b-8e05-4c9b7f3e1a44
+status: experimental
+description: Detects PowerShell or PowerShell Core initiating an outbound network connection to a non-loopback address, often associated with download cradles, C2 beaconing, or data exfiltration.
+references:
+    - https://attack.mitre.org/techniques/T1071/001/
+    - https://attack.mitre.org/techniques/T1059/001/
+date: 2026-12-23
+tags:
+    - attack.command-and-control
+    - attack.t1071.001
+    - attack.t1059.001
+logsource:
+    category: network_connection
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        Initiated: 'true'
+    filter_loopback:
+        DestinationIp|startswith:
+            - '127.'
+            - '::1'
+    condition: selection and not filter_loopback
+falsepositives:
+    - Administrative PowerShell scripts interacting with internal APIs, WinRM, or PowerShell Gallery
+    - Package management or update automation
+level: medium

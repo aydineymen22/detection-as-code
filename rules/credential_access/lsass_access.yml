@@ -1,0 +1,60 @@
+title: Suspicious Process Access to LSASS Memory
+id: 9f2b7d80-6c14-4e53-b319-5a0e4d8f2c33
+status: experimental
+description: Detects non-standard processes opening a handle to lsass.exe with sensitive access rights, indicative of credential dumping tools such as Mimikatz, ProcDump, or comsvcs.dll MiniDump.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+date: 2026-12-23
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|endswith:
+            - '10'
+            - '30'
+            - '50'
+            - '70'
+            - '90'
+            - 'B0'
+            - 'D0'
+            - 'F0'
+            - '18'
+            - '38'
+            - '58'
+            - '78'
+            - '98'
+            - 'B8'
+            - 'D8'
+            - 'F8'
+            - '1A'
+            - '3A'
+            - '5A'
+            - '7A'
+            - '9A'
+            - 'BA'
+            - 'DA'
+            - 'FA'
+            - '0x14C2'
+            - '0x1FFFFF'
+    filter_main_system:
+        SourceImage:
+            - 'C:\Windows\System32\svchost.exe'
+            - 'C:\Windows\System32\csrss.exe'
+            - 'C:\Windows\System32\wininit.exe'
+            - 'C:\Windows\System32\lsass.exe'
+            - 'C:\Windows\System32\taskmgr.exe'
+            - 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+            - 'C:\Program Files\Windows Defender\MsMpEng.exe'
+    filter_main_defender_platform:
+        SourceImage|startswith: 'C:\ProgramData\Microsoft\Windows Defender\Platform\'
+        SourceImage|endswith: '\MsMpEng.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Third-party antivirus, EDR agents, or monitoring tools inspecting LSASS
+    - Authorized debugging tools run from outside System32
+level: high

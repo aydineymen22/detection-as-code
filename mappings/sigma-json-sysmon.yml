@@ -1,0 +1,78 @@
+---
+name: Chainsaw Sigma mappings for Sysmon JSON test fixtures
+kind: json
+rules: sigma
+
+extensions:
+  preconditions:
+    - for:
+        logsource.category: process_creation
+      filter:
+        - Provider: Microsoft-Windows-Sysmon
+          int(EventID): 1
+        - Provider: Microsoft-Windows-Security-Auditing
+          int(EventID): 4688
+    - for:
+        logsource.category: network_connection
+      filter:
+        Provider: Microsoft-Windows-Sysmon
+        int(EventID): 3
+    - for:
+        logsource.category: process_access
+      filter:
+        Provider: Microsoft-Windows-Sysmon
+        int(EventID): 10
+
+groups:
+  - name: Sigma
+    timestamp: Event.System.TimeCreated
+    filter:
+      Provider: "*"
+    fields:
+      - from: Provider
+        to: Event.System.Provider
+      - name: Event ID
+        from: EventID
+        to: Event.System.EventID
+      - name: Computer
+        from: Computer
+        to: Event.System.Computer
+      - from: Channel
+        to: Event.System.Channel
+        visible: false
+      - from: Image
+        to: Event.EventData.Image
+        visible: false
+      - from: CommandLine
+        to: Event.EventData.CommandLine
+        visible: false
+      - from: ParentImage
+        to: Event.EventData.ParentImage
+        visible: false
+      - from: ParentCommandLine
+        to: Event.EventData.ParentCommandLine
+        visible: false
+      - from: User
+        to: Event.EventData.User
+        visible: false
+      - from: SourceImage
+        to: Event.EventData.SourceImage
+        visible: false
+      - from: TargetImage
+        to: Event.EventData.TargetImage
+        visible: false
+      - from: GrantedAccess
+        to: Event.EventData.GrantedAccess
+        visible: false
+      - from: Initiated
+        to: Event.EventData.Initiated
+        visible: false
+      - from: DestinationIp
+        to: Event.EventData.DestinationIp
+        visible: false
+      - from: DestinationPort
+        to: Event.EventData.DestinationPort
+        visible: false
+      - from: SourceIp
+        to: Event.EventData.SourceIp
+        visible: false
